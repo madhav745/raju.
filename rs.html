@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unspoken</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Playfair+Display:ital@0;1&display=swap');
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #050505;
+    overflow: hidden;
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ===== LOCK SCREEN ===== */
+#lock {
+    position: fixed;
+    inset: 0;
+    background: #050505;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#lockBox {
+    backdrop-filter: blur(25px);
+    background: rgba(255,255,255,0.05);
+    padding: 60px;
+    border-radius: 35px;
+    text-align: center;
+    box-shadow: 0 60px 160px rgba(0,0,0,0.9);
+}
+
+#lockBox h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+}
+
+#lockBox input {
+    margin-top: 30px;
+    padding: 14px;
+    width: 100%;
+    border-radius: 25px;
+    border: none;
+    text-align: center;
+    font-size: 1em;
+}
+
+#lockBox button {
+    margin-top: 30px;
+    padding: 14px 50px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: none;
+    color: #fff;
+    cursor: pointer;
+}
+
+#error {
+    margin-top: 20px;
+    color: #ff6b6b;
+    display: none;
+}
+
+/* ===== AURORA BACKGROUND ===== */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(120, 90, 255, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255, 90, 180, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(90, 200, 255, 0.12), transparent 50%);
+    animation: auroraMove 40s linear infinite;
+    z-index: 0;
+}
+
+@keyframes auroraMove {
+    0% { transform: translate(0,0) rotate(0deg); }
+    50% { transform: translate(5%, -5%) rotate(180deg); }
+    100% { transform: translate(0,0) rotate(360deg); }
+}
+
+/* ===== FILM GRAIN ===== */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ===== CANVAS ===== */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+}
+
+/* ===== MAIN ===== */
+.stage {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.start {
+    text-align: center;
+    max-width: 600px;
+    backdrop-filter: blur(25px);
+    background: rgba(255,255,255,0.04);
+    padding: 70px;
+    border-radius: 35px;
+    box-shadow: 0 60px 160px rgba(0,0,0,0.9);
+}
+
+.start h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 2.8em;
+    margin-bottom: 40px;
+}
+
+.start button {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 16px 55px;
+    color: #fff;
+    border-radius: 40px;
+    font-size: 1.1em;
+    cursor: pointer;
+}
+
+.letter {
+    max-width: 900px;
+    backdrop-filter: blur(30px);
+    background: rgba(255,255,255,0.05);
+    padding: 80px;
+    border-radius: 40px;
+    box-shadow: 0 80px 200px rgba(0,0,0,1);
+    display: none;
+}
+
+.line {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: 1.4s ease;
+    margin-bottom: 24px;
+}
+
+.line.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== SIGNATURE ===== */
+.signature {
+    margin-top: 55px;
+    text-align: right;
+    font-style: italic;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lock">
+    <div id="lockBox">
+        <h2>This is for someone special</h2>
+<p style="opacity:0.7;margin-top:10px;">
+</p>
+
+        <input id="nameInput" placeholder="Your name">
+        <button onclick="unlock()">Continue</button>
+        <div id="error">This isn’t for you.</div>
+    </div>
+</div>
+
+<canvas id="bg"></canvas>
+
+<div class="stage">
+    <div class="start" id="start">
+        <h1>There’s something I never said.</h1>
+        <button onclick="begin()">Read</button>
+    </div>
+
+   <div class="letter" id="letter">
+    <h2>Hi,</h2>
+
+    <div class="line">
+        I wanted to say something for a long time, but I never had the courage.
+        Every time I see you, I want to talk, but I get scared and the words don’t come out.
+    </div>
+
+    <div class="line">
+        I just wanted to say that I like you. I notice you all the time —
+        the way your hair falls over your forehead, the way you laugh at silly things.
+        I try not to stare, but I do. I pretend I’m busy, my eyes always find you.
+    </div>
+
+    <div class="line">
+        I was afraid of how you might feel, so I stayed quiet,
+        but keeping it inside became harder than telling the truth.
+        I’m not expecting anything, I just wanted to tell you the truth.
+    </div>
+
+    <div class="line">
+        You don’t know my name. You don’t know I exist.
+        I feel nervous whenever you’re near me, and I don’t know how to act.
+        That’s why I walk away from you.
+    </div>
+
+    <div class="signature line">
+        — Someone who wanted you to know
+    </div>
+</div>
+
+
+<script>
+function unlock() {
+    const name = document.getElementById("nameInput").value.trim().toLowerCase();
+    if (name === "shruti") {
+        document.getElementById("lock").style.display = "none";
+    } else {
+        document.getElementById("error").style.display = "block";
+    }
+}
+
+function begin() {
+    document.getElementById("start").style.display = "none";
+    document.getElementById("letter").style.display = "block";
+    document.querySelectorAll(".line").forEach((l,i)=>{
+        setTimeout(()=>l.classList.add("show"), i*1500);
+    });
+}
+
+/* PARTICLES */
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+window.onresize=resize;resize();
+
+const p=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5,v:Math.random()*0.3+.1}));
+(function anim(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="rgba(255,255,255,.6)";
+    p.forEach(o=>{o.y-=o.v;if(o.y<0)o.y=canvas.height;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();});
+    requestAnimationFrame(anim);
+})();
+</script>
+
+</body>
+</html>
